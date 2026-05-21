@@ -18,6 +18,11 @@ class UpdatePostUseCase:
 
     async def execute(self, post_id: int, update_data: PostUpdate, current_user):
         data = update_data.model_dump(exclude_unset=True)
+
+        for field in ["category_id", "location_id"]:
+            if data.get(field) == 0:
+                data[field] = None
+
         try:
             post = await self.repo.get_by_id(post_id)
             
@@ -29,8 +34,11 @@ class UpdatePostUseCase:
             
             if data.get("location_id"):
                 await self.loc_repo.get_by_id(data["location_id"])
+
+            updated_post = await self.repo.update(post_id, data)
+            await self.repo.session.refresh(updated_post, ["author", "location", "category"])
             
-            return await self.repo.update(post_id, data)
+            return updated_post
             
         except RecordNotFound as e:
             if e.model == "Post": 

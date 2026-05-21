@@ -8,7 +8,7 @@ class PostModel(Base):
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String(256))
     text = Column(Text)
-    pub_date = Column(DateTime)
+    pub_date = Column(DateTime(timezone=True))
     is_published = Column(Boolean, default=True)
     image = Column(String, nullable=True) 
     created_at = Column(DateTime(timezone=True), server_default=func.now())

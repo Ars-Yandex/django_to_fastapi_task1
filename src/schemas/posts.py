@@ -23,7 +23,6 @@ class PostBase(BaseSchema):
         return v
 
 class PostCreate(PostBase):
-    author_id: int
     location_id: Optional[int] = None
     category_id: Optional[int] = None
 

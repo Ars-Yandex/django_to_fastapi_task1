@@ -27,7 +27,6 @@ class CommentBase(BaseSchema):
         return v
 
 class CommentCreate(CommentBase):
-    author_id: int
     post_id: int
 
 class CommentUpdate(BaseSchema):

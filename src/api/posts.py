@@ -50,6 +50,11 @@ async def create_post(
     
     post_data = post_in.model_dump()
     post_data["author_id"] = current_user.id
+
+    if post_data.get("category_id") == 0:
+        post_data["category_id"] = None
+    if post_data.get("location_id") == 0:
+        post_data["location_id"] = None
     
     return await use_case.execute(post_data)
 
