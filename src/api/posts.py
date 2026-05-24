@@ -1,22 +1,27 @@
-from fastapi import APIRouter, status, Depends
-from sqlalchemy.ext.asyncio import AsyncSession
+from pathlib import Path
 from typing import List
 
-from src.schemas.posts import Post, PostCreate, PostUpdate
-from src.schemas.users import User as UserSchema
-from src.database import get_db
-from src.api.dependencies import get_current_user
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.repositories.post import PostRepository
+from src.api.dependencies import get_current_user
+from src.database import get_db
 from src.repositories.category import CategoryRepository
 from src.repositories.location import LocationRepository
+from src.repositories.post import PostRepository
 from src.repositories.user import UserRepository
-
+from src.schemas.posts import Post, PostCreate, PostUpdate
+from src.schemas.users import User as UserSchema
+from src.services.media_uploader import save_file
+from src.use_cases.post.create_post import CreatePostUseCase
+from src.use_cases.post.delete_post import DeletePostUseCase
+from src.use_cases.post.delete_post_image import DeletePostImageUseCase
 from src.use_cases.post.get_all_posts import GetAllPostsUseCase
 from src.use_cases.post.get_post_by_id import GetPostByIdUseCase
-from src.use_cases.post.create_post import CreatePostUseCase
 from src.use_cases.post.update_post import UpdatePostUseCase
-from src.use_cases.post.delete_post import DeletePostUseCase
+
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+MEDIA_DIR = BASE_DIR / "media"
 
 router = APIRouter(prefix="/posts", tags=["Posts"])
 
@@ -87,3 +92,34 @@ async def delete_post(
     use_case = DeletePostUseCase(repository)
     
     return await use_case.execute(id, current_user=current_user)
+
+@router.post("/{post_id}/image/", summary="Upload Post Image")
+async def upload_post_image(
+    post_id: int, 
+    file: UploadFile = File(...),
+    db: AsyncSession = Depends(get_db),
+    current_user: UserSchema = Depends(get_current_user)
+):
+    repo = PostRepository(db)
+    post = await repo.get_by_id(post_id)
+    
+    if post.author_id != current_user.id and not current_user.is_superuser:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Вы не можете добавлять изображения к чужим постам"
+        )
+    
+    image_url = await save_file(file)
+    await repo.update_image_path(post_id, image_url)
+    
+    return {"message": "Image uploaded", "url": image_url}
+
+@router.delete("/{id}/image", summary="Delete Post Image", response_model=Post)
+async def delete_image(
+    id: int, 
+    db: AsyncSession = Depends(get_db),
+    current_user: UserSchema = Depends(get_current_user)
+):
+    repository = PostRepository(db)
+    use_case = DeletePostImageUseCase(repository)
+    return await use_case.execute(id, current_user)

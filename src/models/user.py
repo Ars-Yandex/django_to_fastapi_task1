@@ -1,7 +1,9 @@
-from sqlalchemy import Column, Integer, String, Boolean, DateTime
-from sqlalchemy.sql import func
+from sqlalchemy import Boolean, Column, DateTime, Integer, String
 from sqlalchemy.orm import relationship
-from .base import Base
+from sqlalchemy.sql import func
+
+from models.base import Base
+
 
 class UserModel(Base):
     __tablename__ = "auth_user"

@@ -1,21 +1,17 @@
-import sys
 import asyncio
+import sys
 from os.path import abspath, dirname
 
 sys.path.insert(0, dirname(dirname(abspath(__file__))))
 
 from logging.config import fileConfig
+
+from alembic import context
 from sqlalchemy import pool
 from sqlalchemy.ext.asyncio import async_engine_from_config
-from alembic import context
 
 from src.config import settings
-from src.models.base import Base 
-from src.models.user import UserModel
-from src.models.post import PostModel
-from src.models.comment import CommentModel
-from src.models.category import CategoryModel
-from src.models.location import LocationModel
+from src.models.base import Base
 
 config = context.config
 config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)

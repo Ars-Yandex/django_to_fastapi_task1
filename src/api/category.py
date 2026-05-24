@@ -1,17 +1,17 @@
-from fastapi import APIRouter, Depends, status
-from sqlalchemy.ext.asyncio import AsyncSession
 from typing import List
 
+from fastapi import APIRouter, Depends, status
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from src.api.dependencies import get_current_admin, get_current_user
 from src.database import get_db
 from src.repositories.category import CategoryRepository
 from src.schemas.category import Category, CategoryCreate, CategoryUpdate
-from src.api.dependencies import get_current_user, get_current_admin
-
+from src.use_cases.category.create_category import CreateCategoryUseCase
+from src.use_cases.category.delete_category import DeleteCategoryUseCase
 from src.use_cases.category.get_all_categories import GetAllCategoriesUseCase
 from src.use_cases.category.get_category_by_id import GetCategoryByIdUseCase
-from src.use_cases.category.create_category import CreateCategoryUseCase
 from src.use_cases.category.update_category import UpdateCategoryUseCase
-from src.use_cases.category.delete_category import DeleteCategoryUseCase
 
 router = APIRouter(prefix="/categories", tags=["Categories"])
 

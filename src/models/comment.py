@@ -1,7 +1,12 @@
-from sqlalchemy import Column, Integer, Text, Boolean, DateTime, ForeignKey
-from sqlalchemy.orm import relationship
+from typing import Optional
+
+from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Integer, String,
+                        Text)
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
-from .base import Base
+
+from models.base import Base
+
 
 class CommentModel(Base):
     __tablename__ = "blog_comment"
@@ -9,6 +14,7 @@ class CommentModel(Base):
     text = Column(Text, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     is_published = Column(Boolean, default=True)
+    image: Mapped[Optional[str]] = mapped_column(String, nullable=True)
     
     post_id = Column(
         Integer, 

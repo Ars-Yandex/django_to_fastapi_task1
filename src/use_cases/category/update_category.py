@@ -1,10 +1,9 @@
+from src.exceptions.database_exceptions import RecordNotFound
+from src.exceptions.domain_exceptions import (CategoryAlreadyExistsError,
+                                              CategoryNotFoundError)
 from src.repositories.category import CategoryRepository
 from src.schemas.category import CategoryUpdate
-from src.exceptions.database_exceptions import RecordNotFound
-from src.exceptions.domain_exceptions import (
-    CategoryNotFoundError, 
-    CategoryAlreadyExistsError
-)
+
 
 class UpdateCategoryUseCase:
     def __init__(self, repo: CategoryRepository):

@@ -1,14 +1,13 @@
-from src.repositories.post import PostRepository
+from src.exceptions.database_exceptions import RecordNotFound
+from src.exceptions.domain_exceptions import (CategoryNotFoundError,
+                                              ForbiddenError,
+                                              LocationNotFoundError,
+                                              PostNotFoundError)
 from src.repositories.category import CategoryRepository
 from src.repositories.location import LocationRepository
+from src.repositories.post import PostRepository
 from src.schemas.posts import PostUpdate
-from src.exceptions.database_exceptions import RecordNotFound
-from src.exceptions.domain_exceptions import (
-    PostNotFoundError, 
-    CategoryNotFoundError, 
-    LocationNotFoundError,
-    ForbiddenError
-)
+
 
 class UpdatePostUseCase:
     def __init__(self, repo: PostRepository, cat_repo: CategoryRepository, loc_repo: LocationRepository):
@@ -18,6 +17,9 @@ class UpdatePostUseCase:
 
     async def execute(self, post_id: int, update_data: PostUpdate, current_user):
         data = update_data.model_dump(exclude_unset=True)
+
+        if data.get("image") == "":
+            data.pop("image")
 
         for field in ["category_id", "location_id"]:
             if data.get(field) == 0:

@@ -1,10 +1,13 @@
-from pydantic import Field, field_validator
 from datetime import datetime
 from typing import Optional
+
+from pydantic import Field, field_validator
+
 from src.schemas.base import BaseSchema
-from src.schemas.users import User
-from src.schemas.location import Location
 from src.schemas.category import Category
+from src.schemas.location import Location
+from src.schemas.users import User
+
 
 class PostBase(BaseSchema):
     title: str = Field(..., min_length=1, max_length=256)
@@ -49,6 +52,14 @@ class Post(PostBase):
     author: User
     location: Optional[Location] = None 
     category: Optional[Category] = None
+
+    @property
+    def full_image_url(self) -> Optional[str]:
+        if self.image:
+            if self.image.startswith("http"):
+                return self.image
+            return f"http://localhost:8000{self.image}"
+        return None
 
     class Config:
         from_attributes = True

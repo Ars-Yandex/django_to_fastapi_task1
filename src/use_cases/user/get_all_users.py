@@ -1,5 +1,6 @@
 from src.repositories.user import UserRepository
 
+
 class GetAllUsersUseCase:
     def __init__(self, repo: UserRepository):
         self.repo = repo

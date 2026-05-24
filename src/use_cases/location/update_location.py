@@ -1,10 +1,9 @@
+from src.exceptions.database_exceptions import RecordNotFound
+from src.exceptions.domain_exceptions import (LocationAlreadyExistsError,
+                                              LocationNotFoundError)
 from src.repositories.location import LocationRepository
 from src.schemas.location import LocationUpdate
-from src.exceptions.database_exceptions import RecordNotFound
-from src.exceptions.domain_exceptions import (
-    LocationNotFoundError, 
-    LocationAlreadyExistsError
-)
+
 
 class UpdateLocationUseCase:
     def __init__(self, repo: LocationRepository):

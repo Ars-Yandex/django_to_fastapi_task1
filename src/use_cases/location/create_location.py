@@ -1,6 +1,7 @@
+from src.exceptions.domain_exceptions import LocationAlreadyExistsError
 from src.repositories.location import LocationRepository
 from src.schemas.location import LocationCreate
-from src.exceptions.domain_exceptions import LocationAlreadyExistsError
+
 
 class CreateLocationUseCase:
     def __init__(self, repo: LocationRepository):

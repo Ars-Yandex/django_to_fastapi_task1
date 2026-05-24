@@ -1,9 +1,9 @@
 from .base import Base
-from .user import UserModel
 from .category import CategoryModel
+from .comment import CommentModel
 from .location import LocationModel
 from .post import PostModel
-from .comment import CommentModel
+from .user import UserModel
 
 __all__ = [
     "Base",

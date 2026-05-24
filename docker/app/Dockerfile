@@ -16,6 +16,6 @@ RUN pip install --no-cache-dir --upgrade pip \
 
 COPY . .
 
-RUN chmod +x /app/docker/app/entrypoint.sh
+RUN chmod +x /app/docker/app/start.sh
 
-ENTRYPOINT ["/app/docker/app/entrypoint.sh"]
+ENTRYPOINT ["/app/docker/app/start.sh"]

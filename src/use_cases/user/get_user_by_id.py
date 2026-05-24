@@ -1,6 +1,7 @@
-from src.repositories.user import UserRepository
 from src.exceptions.database_exceptions import RecordNotFound
 from src.exceptions.domain_exceptions import UserNotFoundError
+from src.repositories.user import UserRepository
+
 
 class GetUserByIdUseCase:
     def __init__(self, repo: UserRepository):

@@ -1,20 +1,23 @@
-from fastapi import APIRouter, Depends, status
-from sqlalchemy.ext.asyncio import AsyncSession
 from typing import List
 
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from src.api.dependencies import get_current_user
 from src.database import get_db
 from src.repositories.comment import CommentRepository
 from src.repositories.post import PostRepository
 from src.repositories.user import UserRepository
 from src.schemas.comments import Comment, CommentCreate, CommentUpdate
 from src.schemas.users import User as UserSchema
-from src.api.dependencies import get_current_user
-
+from src.services.media_uploader import save_file
 from src.use_cases.comment.create_comment import CreateCommentUseCase
+from src.use_cases.comment.delete_comment import DeleteCommentUseCase
+from src.use_cases.comment.delete_comment_image import \
+    DeleteCommentImageUseCase
 from src.use_cases.comment.get_all_comments import GetAllCommentsUseCase
 from src.use_cases.comment.get_comment_by_id import GetCommentByIdUseCase
 from src.use_cases.comment.update_comment import UpdateCommentUseCase
-from src.use_cases.comment.delete_comment import DeleteCommentUseCase
 
 router = APIRouter(prefix="/comments", tags=["Comments"])
 
@@ -68,4 +71,36 @@ async def delete_comment(
 ):
     repo = CommentRepository(session)
     use_case = DeleteCommentUseCase(repo)
+    return await use_case.execute(id, current_user=current_user)
+
+@router.patch("/{id}/image", summary="Update Comment Image")
+async def upload_comment_image(
+    id: int,
+    image: UploadFile = File(...),
+    session: AsyncSession = Depends(get_db),
+    current_user: UserSchema = Depends(get_current_user)
+):
+    repo = CommentRepository(session)
+    comment = await repo.get_by_id(id)
+    
+    if comment.author_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Вы не можете добавлять изображения к чужим комментариям"
+        )
+    
+    image_path = await save_file(image)
+    updated_comment = await repo.update(id, {"image": image_path})
+    
+    return updated_comment
+
+@router.delete("/{id}/image", summary="Delete Comment Image")
+async def delete_comment_image(
+    id: int,
+    session: AsyncSession = Depends(get_db),
+    current_user: UserSchema = Depends(get_current_user)
+):
+    repo = CommentRepository(session)
+    use_case = DeleteCommentImageUseCase(repo)
+    
     return await use_case.execute(id, current_user=current_user)

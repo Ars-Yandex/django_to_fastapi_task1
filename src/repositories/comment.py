@@ -1,8 +1,11 @@
-from sqlalchemy import select, delete, update
 from datetime import datetime
+
+from sqlalchemy import delete, select, update
+
+from src.exceptions.database_exceptions import RecordNotFound
 from src.models import CommentModel
 from src.repositories.base import BaseRepository
-from src.exceptions.database_exceptions import RecordNotFound
+
 
 class CommentRepository(BaseRepository):
     async def get_all(self):
@@ -35,16 +38,14 @@ class CommentRepository(BaseRepository):
 
     async def update(self, comment_id: int, update_data: dict):
         await self.get_by_id(comment_id)
-
-        clean_data = {k: v for k, v in update_data.items() if v is not None}
-        if clean_data:
-            query = (
-                update(CommentModel)
-                .where(CommentModel.id == comment_id)
-                .values(**clean_data)
-            )
-            await self.session.execute(query)
-            await self.session.commit()
+        
+        query = (
+            update(CommentModel)
+            .where(CommentModel.id == comment_id)
+            .values(**update_data)
+        )
+        await self.session.execute(query)
+        await self.session.commit()
             
         return await self.get_by_id(comment_id)
 

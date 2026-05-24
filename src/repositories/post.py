@@ -1,9 +1,12 @@
-from sqlalchemy import select, update, delete
 from datetime import datetime
+
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import joinedload
+
+from src.exceptions.database_exceptions import RecordNotFound
 from src.models import PostModel
 from src.repositories.base import BaseRepository
-from src.exceptions.database_exceptions import RecordNotFound
+
 
 class PostRepository(BaseRepository):
     async def get_all(self):
@@ -58,6 +61,17 @@ class PostRepository(BaseRepository):
             await self.session.commit()
             
         return await self.get_by_id(post_id)
+
+    async def update_image_path(self, post_id: int, path: str):
+        stmt = update(PostModel).where(PostModel.id == post_id).values(image=path)
+        await self.session.execute(stmt)
+        await self.session.commit()
+
+    async def remove_image(self, post_id: int):
+        post = await self.get_by_id(post_id)
+        post.image = None
+        await self.session.commit()
+        return post
 
     async def delete(self, post_id: int):
         await self.get_by_id(post_id)

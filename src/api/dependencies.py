@@ -2,14 +2,12 @@ from fastapi import Depends
 from fastapi.security import OAuth2PasswordBearer
 
 from src.database import get_db
+from src.exceptions.auth_exceptions import (InvalidTokenError,
+                                            UserAuthNotFoundError,
+                                            UserIDNotFoundError)
+from src.exceptions.domain_exceptions import ForbiddenError
 from src.repositories.user import UserRepository
 from src.services.auth_service import AuthService
-from src.exceptions.domain_exceptions import ForbiddenError
-from src.exceptions.auth_exceptions import (
-    InvalidTokenError, 
-    UserIDNotFoundError, 
-    UserAuthNotFoundError
-)
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login")
 

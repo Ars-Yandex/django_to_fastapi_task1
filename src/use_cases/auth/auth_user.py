@@ -1,6 +1,7 @@
 from src.repositories.user import UserRepository
 from src.services.auth_service import AuthService
 
+
 class AuthenticateUserUseCase:
     def __init__(self, user_repo: UserRepository, auth_service: AuthService):
         self.user_repo = user_repo

@@ -1,5 +1,6 @@
 from .base import AppError
 
+
 class DomainError(AppError):
     def __init__(self, message: str):
         self.message = message
@@ -51,3 +52,4 @@ class LocationNotFoundError(DomainError):
 class LocationAlreadyExistsError(DomainError):
     def __init__(self, name: str):
         super().__init__(f"Локация с названием '{name}' уже существует")
+

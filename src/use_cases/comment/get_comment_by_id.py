@@ -1,6 +1,7 @@
-from src.repositories.comment import CommentRepository
 from src.exceptions.database_exceptions import RecordNotFound
 from src.exceptions.domain_exceptions import CommentNotFoundError
+from src.repositories.comment import CommentRepository
+
 
 class GetCommentByIdUseCase:
     def __init__(self, repo: CommentRepository):

@@ -1,6 +1,9 @@
-from pydantic import EmailStr, Field, field_validator, ConfigDict
 from typing import Optional
+
+from pydantic import ConfigDict, EmailStr, Field, field_validator
+
 from src.schemas.base import BaseSchema
+
 
 def _validate_username_logic(v: Optional[str]) -> Optional[str]:
     if v is not None:

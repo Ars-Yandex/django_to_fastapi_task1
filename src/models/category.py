@@ -1,6 +1,8 @@
-from sqlalchemy import Column, Integer, String, Text, Boolean, DateTime
+from sqlalchemy import Boolean, Column, DateTime, Integer, String, Text
 from sqlalchemy.sql import func
-from .base import Base
+
+from models.base import Base
+
 
 class CategoryModel(Base):
     __tablename__ = "blog_category" 

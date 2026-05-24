@@ -1,12 +1,16 @@
 import re
-from pydantic import Field, field_validator
 from datetime import datetime
 from typing import Optional
+
+from pydantic import Field, field_validator
+
 from src.schemas.base import BaseSchema
+
 
 class CommentBase(BaseSchema):
     text: str = Field(..., min_length=1, description="Текст комментария")
     is_published: bool = True
+    image: Optional[str] = None
 
     @field_validator('text', mode='before')
     @classmethod

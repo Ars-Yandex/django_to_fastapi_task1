@@ -1,5 +1,6 @@
 from src.services.auth_service import AuthService
 
+
 class CreateTokenUseCase:
     def __init__(self, auth_service: AuthService):
         self.auth_service = auth_service

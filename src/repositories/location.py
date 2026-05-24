@@ -1,8 +1,11 @@
 from datetime import datetime
-from sqlalchemy import select, update, delete
+
+from sqlalchemy import delete, select, update
+
+from src.exceptions.database_exceptions import RecordNotFound
 from src.models import LocationModel
 from src.repositories.base import BaseRepository
-from src.exceptions.database_exceptions import RecordNotFound
+
 
 class LocationRepository(BaseRepository):
     async def get_all(self):
@@ -50,7 +53,6 @@ class LocationRepository(BaseRepository):
         return await self.get_by_id(loc_id)
 
     async def delete(self, loc_id: int):
-        # Проверяем наличие перед удалением
         await self.get_by_id(loc_id)
         
         query = delete(LocationModel).where(LocationModel.id == loc_id)

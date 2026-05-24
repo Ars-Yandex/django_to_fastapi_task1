@@ -1,22 +1,21 @@
 import logging
 from pathlib import Path
+
 from fastapi import FastAPI, Request, status
+from fastapi.exceptions import HTTPException
 from fastapi.responses import JSONResponse
-from fastapi.exceptions import RequestValidationError, HTTPException
+from fastapi.staticfiles import StaticFiles
 from starlette.middleware.cors import CORSMiddleware
 
-from src.api.posts import router as post_router
-from src.api.category import router as category_router
-from src.api.location import router as location_router
-from src.api.users import router as user_router
-from src.api.comment import router as comment_router
 from src.api.auth import router as auth_router
+from src.api.category import router as category_router
+from src.api.comment import router as comment_router
+from src.api.location import router as location_router
+from src.api.posts import router as post_router
+from src.api.users import router as user_router
 from src.exceptions.base import AppError
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-LOG_DIR = BASE_DIR / "logs"
-LOG_FILE = LOG_DIR / "app.log"
-LOG_DIR.mkdir(exist_ok=True)
 
 def setup_logging():
     formatter = logging.Formatter("%(asctime)s [%(levelname)s] %(name)s: %(message)s")
@@ -25,14 +24,9 @@ def setup_logging():
     console_handler.setLevel(logging.INFO)
     console_handler.setFormatter(formatter)
     
-    file_handler = logging.FileHandler(LOG_FILE)
-    file_handler.setLevel(logging.ERROR)
-    file_handler.setFormatter(formatter)
-    
     root_logger = logging.getLogger()
     root_logger.setLevel(logging.INFO)
     root_logger.addHandler(console_handler)
-    root_logger.addHandler(file_handler)
     
     for name in ["sqlalchemy", "sqlalchemy.engine", "sqlalchemy.pool", "sqlalchemy.dialects", "sqlalchemy.orm"]:
         logging.getLogger(name).setLevel(logging.WARNING)
@@ -41,7 +35,11 @@ setup_logging()
 logger = logging.getLogger("uvicorn.error")
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="Yatube FastAPI") 
+    app = FastAPI(title="Yatube FastAPI")
+
+    MEDIA_DIR = BASE_DIR / "media"
+    MEDIA_DIR.mkdir(exist_ok=True)
+    app.mount("/media", StaticFiles(directory=MEDIA_DIR), name="media") 
 
     @app.middleware("http")
     async def log_requests(request: Request, call_next):
@@ -72,11 +70,24 @@ def create_app() -> FastAPI:
     @app.exception_handler(Exception)
     async def global_exception_handler(request: Request, exc: Exception):
         logger.error(f"Критическая ошибка на {request.url.path}: {exc}", exc_info=True)
+
         return JSONResponse(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             content={"detail": "Произошла неизвестная ошибка."}
         )
 
+    @app.exception_handler(HTTPException)
+    async def http_exception_handler(request: Request, exc: HTTPException):
+        if exc.status_code == status.HTTP_401_UNAUTHORIZED:
+            return JSONResponse(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                content={"detail": "Вы не авторизованы. Пожалуйста, войдите в аккаунт"},
+            )
+        return JSONResponse(
+            status_code=exc.status_code,
+            content={"detail": exc.detail},
+        )
+    
     app.include_router(auth_router)
     app.include_router(post_router)
     app.include_router(category_router)

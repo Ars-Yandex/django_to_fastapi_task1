@@ -1,17 +1,17 @@
-from fastapi import APIRouter, Depends, status
-from sqlalchemy.ext.asyncio import AsyncSession
 from typing import List
 
+from fastapi import APIRouter, Depends, status
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from src.api.dependencies import get_current_admin, get_current_user
 from src.database import get_db
 from src.repositories.location import LocationRepository
 from src.schemas.location import Location, LocationCreate, LocationUpdate
-from src.api.dependencies import get_current_user, get_current_admin
-
+from src.use_cases.location.create_location import CreateLocationUseCase
+from src.use_cases.location.delete_location import DeleteLocationUseCase
 from src.use_cases.location.get_all_locations import GetAllLocationsUseCase
 from src.use_cases.location.get_location_by_id import GetLocationByIdUseCase
-from src.use_cases.location.create_location import CreateLocationUseCase
 from src.use_cases.location.update_location import UpdateLocationUseCase
-from src.use_cases.location.delete_location import DeleteLocationUseCase
 
 router = APIRouter(prefix="/locations", tags=["Locations"])
 

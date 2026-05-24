@@ -1,7 +1,9 @@
+from src.exceptions.database_exceptions import RecordNotFound
+from src.exceptions.domain_exceptions import (CommentNotFoundError,
+                                              ForbiddenError)
 from src.repositories.comment import CommentRepository
 from src.schemas.comments import CommentUpdate
-from src.exceptions.database_exceptions import RecordNotFound
-from src.exceptions.domain_exceptions import CommentNotFoundError, ForbiddenError
+
 
 class UpdateCommentUseCase:
     def __init__(self, repo: CommentRepository):

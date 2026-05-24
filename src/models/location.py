@@ -1,6 +1,8 @@
-from sqlalchemy import Column, Integer, String, Boolean, DateTime
+from sqlalchemy import Boolean, Column, DateTime, Integer, String
 from sqlalchemy.sql import func
-from .base import Base
+
+from models.base import Base
+
 
 class LocationModel(Base):
     __tablename__ = "blog_location" 

@@ -1,18 +1,18 @@
-from fastapi import APIRouter, Depends, status
-from sqlalchemy.ext.asyncio import AsyncSession
 from typing import List
 
+from fastapi import APIRouter, Depends, status
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from src.api.dependencies import get_current_user
 from src.database import get_db
 from src.repositories.user import UserRepository
 from src.schemas.users import User, UserCreate, UserUpdate
 from src.services.auth_service import AuthService
-from src.api.dependencies import get_current_user
-
+from src.use_cases.user.create_user import CreateUserUseCase
+from src.use_cases.user.delete_user import DeleteUserUseCase
 from src.use_cases.user.get_all_users import GetAllUsersUseCase
 from src.use_cases.user.get_user_by_id import GetUserByIdUseCase
-from src.use_cases.user.create_user import CreateUserUseCase
 from src.use_cases.user.update_user import UpdateUserUseCase
-from src.use_cases.user.delete_user import DeleteUserUseCase
 
 router = APIRouter(prefix="/users", tags=["Users"])
 

@@ -1,8 +1,10 @@
+from src.exceptions.database_exceptions import AlreadyExists
+from src.exceptions.domain_exceptions import (EmailAlreadyExistsError,
+                                              UserAlreadyExistsError)
 from src.repositories.user import UserRepository
 from src.schemas.users import UserCreate
 from src.services.auth_service import AuthService
-from src.exceptions.database_exceptions import AlreadyExists
-from src.exceptions.domain_exceptions import UserAlreadyExistsError, EmailAlreadyExistsError
+
 
 class CreateUserUseCase:
     def __init__(self, repo: UserRepository, auth_service: AuthService):

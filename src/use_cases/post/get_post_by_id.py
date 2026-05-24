@@ -1,6 +1,7 @@
-from src.repositories.post import PostRepository
 from src.exceptions.database_exceptions import RecordNotFound
 from src.exceptions.domain_exceptions import PostNotFoundError
+from src.repositories.post import PostRepository
+
 
 class GetPostByIdUseCase:
     def __init__(self, repo: PostRepository):

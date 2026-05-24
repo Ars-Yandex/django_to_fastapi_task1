@@ -1,8 +1,11 @@
 import re
-from pydantic import Field, field_validator
 from datetime import datetime
 from typing import Optional
+
+from pydantic import Field, field_validator
+
 from src.schemas.base import BaseSchema
+
 
 class CategoryBase(BaseSchema):
     title: str = Field(..., min_length=1, max_length=256)

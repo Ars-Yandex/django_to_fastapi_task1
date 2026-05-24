@@ -1,5 +1,6 @@
 from src.repositories.category import CategoryRepository
 
+
 class GetAllCategoriesUseCase:
     def __init__(self, repo: CategoryRepository):
         self.repo = repo

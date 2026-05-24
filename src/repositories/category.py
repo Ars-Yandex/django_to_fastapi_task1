@@ -1,8 +1,11 @@
-from sqlalchemy import select, update, delete
 from datetime import datetime
+
+from sqlalchemy import delete, select, update
+
+from src.exceptions.database_exceptions import AlreadyExists, RecordNotFound
 from src.models import CategoryModel
 from src.repositories.base import BaseRepository
-from src.exceptions.database_exceptions import RecordNotFound, AlreadyExists
+
 
 class CategoryRepository(BaseRepository):
     async def get_all(self):

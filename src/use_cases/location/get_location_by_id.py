@@ -1,6 +1,7 @@
-from src.repositories.location import LocationRepository
 from src.exceptions.database_exceptions import RecordNotFound
 from src.exceptions.domain_exceptions import LocationNotFoundError
+from src.repositories.location import LocationRepository
+
 
 class GetLocationByIdUseCase:
     def __init__(self, repo: LocationRepository):

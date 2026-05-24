@@ -1,7 +1,9 @@
-import bcrypt
 from datetime import datetime, timedelta
-from jose import jwt
 from typing import Optional
+
+import bcrypt
+from jose import jwt
+
 
 class AuthService:
     SECRET_KEY = "taka-secret-key"

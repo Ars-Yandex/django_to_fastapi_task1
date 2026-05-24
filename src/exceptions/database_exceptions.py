@@ -1,5 +1,6 @@
 from .base import AppError
 
+
 class RecordNotFound(AppError):
     def __init__(self, model: str, id_value: any):
         self.model = model

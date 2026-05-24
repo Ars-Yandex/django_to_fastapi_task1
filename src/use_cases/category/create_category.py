@@ -1,7 +1,8 @@
-from src.repositories.category import CategoryRepository
-from src.schemas.category import CategoryCreate
 from src.exceptions.database_exceptions import AlreadyExists
 from src.exceptions.domain_exceptions import CategoryAlreadyExistsError
+from src.repositories.category import CategoryRepository
+from src.schemas.category import CategoryCreate
+
 
 class CreateCategoryUseCase:
     def __init__(self, repo: CategoryRepository):

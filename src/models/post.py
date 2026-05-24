@@ -1,7 +1,10 @@
-from sqlalchemy import Column, Integer, String, Text, Boolean, DateTime, ForeignKey
+from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Integer, String,
+                        Text)
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
-from .base import Base
+
+from models.base import Base
+
 
 class PostModel(Base):
     __tablename__ = "blog_post"

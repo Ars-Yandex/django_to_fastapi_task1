@@ -1,12 +1,11 @@
+from src.exceptions.database_exceptions import AlreadyExists, RecordNotFound
+from src.exceptions.domain_exceptions import (EmailAlreadyExistsError,
+                                              ForbiddenError,
+                                              UserAlreadyExistsError,
+                                              UserNotFoundError)
 from src.repositories.user import UserRepository
 from src.schemas.users import UserUpdate
-from src.exceptions.database_exceptions import RecordNotFound, AlreadyExists
-from src.exceptions.domain_exceptions import (
-    UserNotFoundError, 
-    UserAlreadyExistsError,
-    EmailAlreadyExistsError,
-    ForbiddenError
-)
+
 
 class UpdateUserUseCase:
     def __init__(self, repo: UserRepository):
