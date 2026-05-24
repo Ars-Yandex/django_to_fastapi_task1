@@ -3,7 +3,7 @@ from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Integer, String,
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
-from models.base import Base
+from src.models.base import Base
 
 
 class PostModel(Base):

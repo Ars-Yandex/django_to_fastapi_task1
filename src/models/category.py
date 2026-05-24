@@ -1,7 +1,7 @@
 from sqlalchemy import Boolean, Column, DateTime, Integer, String, Text
 from sqlalchemy.sql import func
 
-from models.base import Base
+from src.models.base import Base
 
 
 class CategoryModel(Base):
