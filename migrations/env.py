@@ -11,7 +11,9 @@ from sqlalchemy import pool
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from src.config import settings
-from src.models.base import Base
+from src.models import Base
+from src.models.comment_image import CommentImageModel
+from src.models.post_image import PostImageModel
 
 config = context.config
 config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)

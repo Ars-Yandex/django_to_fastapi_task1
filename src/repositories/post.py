@@ -1,82 +1,61 @@
 from datetime import datetime
+from typing import List, Optional
 
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, select
 from sqlalchemy.orm import joinedload
 
 from src.exceptions.database_exceptions import RecordNotFound
-from src.models import PostModel
+from src.models.post import PostModel
+from src.models.post_image import PostImageModel
 from src.repositories.base import BaseRepository
 
 
 class PostRepository(BaseRepository):
-    async def get_all(self):
-        query = select(PostModel).options(
+    def _get_base_query(self):
+        return select(PostModel).options(
             joinedload(PostModel.author),
             joinedload(PostModel.location),
-            joinedload(PostModel.category)
+            joinedload(PostModel.category),
+            joinedload(PostModel.images)
         )
-        result = await self.session.execute(query)
-        return result.scalars().all()
 
-    async def get_by_id(self, post_id: int):
-        query = (
-            select(PostModel)
-            .where(PostModel.id == post_id)
-            .options(
-                joinedload(PostModel.author),
-                joinedload(PostModel.location),
-                joinedload(PostModel.category)
-            )
-        )
+    async def get_all(self) -> List[PostModel]:
+        query = self._get_base_query()
         result = await self.session.execute(query)
-        post = result.scalar_one_or_none()
-        
+        return list(result.unique().scalars().all())
+
+    async def get_by_id(self, post_id: int) -> PostModel:
+        query = self._get_base_query().where(PostModel.id == post_id)
+        result = await self.session.execute(query)
+        post = result.unique().scalar_one_or_none()
         if not post:
             raise RecordNotFound(model="Post", id_value=post_id)
         return post
 
-    async def create(self, post_data: dict, author_id: int):
+    async def create(self, post_data: dict, author_id: int) -> PostModel:
         clean_data = {k: v for k, v in post_data.items() if v is not None}
-        if "created_at" not in clean_data:
-            clean_data["created_at"] = datetime.now()
-            
+        
         new_post = PostModel(**clean_data, author_id=author_id)
         self.session.add(new_post)
-        await self.session.commit()
-        
-        return await self.get_by_id(new_post.id)
+        await self.session.flush()
+        return new_post
 
-    async def update(self, post_id: int, update_data: dict):
-        await self.get_by_id(post_id)
+    async def add_image(self, post_id: int, image_url: str):
+        new_image = PostImageModel(url=image_url, post_id=post_id)
+        self.session.add(new_image)
+        await self.session.flush()
 
+    async def update(self, post_id: int, update_data: dict) -> PostModel:
+        post = await self.get_by_id(post_id)
         clean_data = {k: v for k, v in update_data.items() if v is not None}
         
-        if clean_data:
-            query = (
-                update(PostModel)
-                .where(PostModel.id == post_id)
-                .values(**clean_data)
-            )
-            await self.session.execute(query)
-            await self.session.commit()
+        for key, value in clean_data.items():
+            setattr(post, key, value)
             
-        return await self.get_by_id(post_id)
-
-    async def update_image_path(self, post_id: int, path: str):
-        stmt = update(PostModel).where(PostModel.id == post_id).values(image=path)
-        await self.session.execute(stmt)
-        await self.session.commit()
-
-    async def remove_image(self, post_id: int):
-        post = await self.get_by_id(post_id)
-        post.image = None
         await self.session.commit()
         return post
 
-    async def delete(self, post_id: int):
-        await self.get_by_id(post_id)
-
-        query = delete(PostModel).where(PostModel.id == post_id)
-        await self.session.execute(query)
+    async def delete_image_by_id(self, image_id: int):
+        stmt = delete(PostImageModel).where(PostImageModel.id == image_id)
+        await self.session.execute(stmt)
         await self.session.commit()
-        return True

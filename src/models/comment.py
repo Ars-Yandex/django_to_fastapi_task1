@@ -14,7 +14,6 @@ class CommentModel(Base):
     text = Column(Text, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     is_published = Column(Boolean, default=True)
-    image: Mapped[Optional[str]] = mapped_column(String, nullable=True)
     
     post_id = Column(
         Integer, 
@@ -29,3 +28,4 @@ class CommentModel(Base):
     
     post = relationship("PostModel", back_populates="comments")
     author = relationship("UserModel", back_populates="comments")
+    images = relationship("CommentImageModel", back_populates="comment", cascade="all, delete-orphan")

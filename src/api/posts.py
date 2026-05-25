@@ -1,7 +1,7 @@
-from pathlib import Path
-from typing import List
+from typing import List, Optional
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from fastapi import (APIRouter, Depends, File, Form, HTTPException, UploadFile,
+                     status)
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.api.dependencies import get_current_user
@@ -9,8 +9,9 @@ from src.database import get_db
 from src.repositories.category import CategoryRepository
 from src.repositories.location import LocationRepository
 from src.repositories.post import PostRepository
+from src.repositories.post_image import PostImageRepository
 from src.repositories.user import UserRepository
-from src.schemas.posts import Post, PostCreate, PostUpdate
+from src.schemas.posts import Post, PostCreate, PostUpdate, StatusMessage
 from src.schemas.users import User as UserSchema
 from src.services.media_uploader import save_file
 from src.use_cases.post.create_post import CreatePostUseCase
@@ -20,81 +21,46 @@ from src.use_cases.post.get_all_posts import GetAllPostsUseCase
 from src.use_cases.post.get_post_by_id import GetPostByIdUseCase
 from src.use_cases.post.update_post import UpdatePostUseCase
 
-BASE_DIR = Path(__file__).resolve().parent.parent.parent
-MEDIA_DIR = BASE_DIR / "media"
-
 router = APIRouter(prefix="/posts", tags=["Posts"])
 
 @router.get("/", response_model=List[Post], summary="Get Posts")
 async def get_posts(db: AsyncSession = Depends(get_db)):
-    repository = PostRepository(db)
-    return await GetAllPostsUseCase(repository).execute()
+    return await GetAllPostsUseCase(PostRepository(db)).execute()
 
 @router.get("/{id}", response_model=Post, summary="Get Post By Id")
 async def get_post_by_id(id: int, db: AsyncSession = Depends(get_db)):
-    repository = PostRepository(db)
-    return await GetPostByIdUseCase(repository).execute(id)
+    return await GetPostByIdUseCase(PostRepository(db)).execute(id)
 
-@router.post("/", status_code=status.HTTP_201_CREATED, response_model=Post, summary="Create Post")
+@router.post("/", status_code=status.HTTP_201_CREATED, response_model=Post)
 async def create_post(
-    post_in: PostCreate, 
+    title: str = Form(...),
+    text: str = Form(...),
+    is_published: bool = Form(True),
+    location_id: Optional[int] = Form(None),
+    category_id: Optional[int] = Form(None),
+    file: Optional[UploadFile] = File(None),
     db: AsyncSession = Depends(get_db),
     current_user: UserSchema = Depends(get_current_user)
 ):
-    repository = PostRepository(db)
-    cat_repo = CategoryRepository(db)
-    loc_repo = LocationRepository(db)
-    user_repo = UserRepository(db)
+    post_data = {
+        "title": title,
+        "text": text,
+        "is_published": is_published,
+        "location_id": category_id if category_id != 0 else None, # Защита от 0
+        "category_id": location_id if location_id != 0 else None,
+        "author_id": current_user.id
+    }
     
     use_case = CreatePostUseCase(
-        repo=repository, 
-        cat_repo=cat_repo, 
-        loc_repo=loc_repo, 
-        user_repo=user_repo
+        PostRepository(db), CategoryRepository(db), 
+        LocationRepository(db), UserRepository(db),
+        PostImageRepository(db)
     )
-    
-    post_data = post_in.model_dump()
-    post_data["author_id"] = current_user.id
+    images = [file] if file else []
+    return await use_case.execute(post_data, image_files=images)
 
-    if post_data.get("category_id") == 0:
-        post_data["category_id"] = None
-    if post_data.get("location_id") == 0:
-        post_data["location_id"] = None
-    
-    return await use_case.execute(post_data)
-
-@router.patch("/{id}", response_model=Post, summary="Update Post")
-async def update_post(
-    id: int, 
-    post_in: PostUpdate, 
-    db: AsyncSession = Depends(get_db),
-    current_user: UserSchema = Depends(get_current_user)
-):
-    repository = PostRepository(db)
-    cat_repo = CategoryRepository(db)
-    loc_repo = LocationRepository(db)
-    
-    use_case = UpdatePostUseCase(
-        repo=repository, 
-        cat_repo=cat_repo, 
-        loc_repo=loc_repo
-    )
-    
-    return await use_case.execute(id, post_in, current_user=current_user)
-
-@router.delete("/{id}", status_code=status.HTTP_200_OK, summary="Delete Post")
-async def delete_post(
-    id: int, 
-    db: AsyncSession = Depends(get_db),
-    current_user: UserSchema = Depends(get_current_user)
-):
-    repository = PostRepository(db)
-    use_case = DeletePostUseCase(repository)
-    
-    return await use_case.execute(id, current_user=current_user)
-
-@router.post("/{post_id}/image/", summary="Upload Post Image")
-async def upload_post_image(
+@router.post("/{post_id}/images/", summary="Add a Picture to a Post")
+async def add_post_image(
     post_id: int, 
     file: UploadFile = File(...),
     db: AsyncSession = Depends(get_db),
@@ -103,23 +69,42 @@ async def upload_post_image(
     repo = PostRepository(db)
     post = await repo.get_by_id(post_id)
     
-    if post.author_id != current_user.id and not current_user.is_superuser:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Вы не можете добавлять изображения к чужим постам"
-        )
+    if post.author_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Вы не можете добавить картинку к чужому посту")
     
     image_url = await save_file(file)
-    await repo.update_image_path(post_id, image_url)
+    await repo.add_image(post_id, image_url)
+    await db.commit()
     
-    return {"message": "Image uploaded", "url": image_url}
+    return {"message": "Изображение добавлено", "url": image_url}
 
-@router.delete("/{id}/image", summary="Delete Post Image", response_model=Post)
-async def delete_image(
-    id: int, 
+@router.patch("/{id}", response_model=Post, summary="Update Post")
+async def update_post(
+    id: int, post_in: PostUpdate, 
     db: AsyncSession = Depends(get_db),
     current_user: UserSchema = Depends(get_current_user)
 ):
-    repository = PostRepository(db)
-    use_case = DeletePostImageUseCase(repository)
-    return await use_case.execute(id, current_user)
+    use_case = UpdatePostUseCase(
+        PostRepository(db), CategoryRepository(db), LocationRepository(db)
+    )
+    return await use_case.execute(id, post_in, current_user=current_user)
+
+@router.delete("/{id}", status_code=status.HTTP_200_OK, summary="Delete Post")
+async def delete_post(
+    id: int, db: AsyncSession = Depends(get_db),
+    current_user: UserSchema = Depends(get_current_user)
+):
+    return await DeletePostUseCase(PostRepository(db)).execute(id, current_user=current_user)
+
+@router.delete("/images/{image_id}", response_model=StatusMessage, summary="Delete Post Image")
+async def delete_image(
+    image_id: int, 
+    db: AsyncSession = Depends(get_db),
+    current_user: UserSchema = Depends(get_current_user)
+):
+    use_case = DeletePostImageUseCase(
+        PostImageRepository(db), 
+        PostRepository(db)
+    )
+    await use_case.execute(image_id, current_user)
+    return {"message": f"Картинка с id {image_id} успешно удалена"}

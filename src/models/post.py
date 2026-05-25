@@ -13,7 +13,6 @@ class PostModel(Base):
     text = Column(Text)
     pub_date = Column(DateTime(timezone=True))
     is_published = Column(Boolean, default=True)
-    image = Column(String, nullable=True) 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     
     author_id = Column(Integer, ForeignKey("auth_user.id", ondelete="CASCADE"), nullable=False) 
@@ -23,6 +22,7 @@ class PostModel(Base):
     author = relationship("UserModel", back_populates="posts")
     location = relationship("LocationModel")
     category = relationship("CategoryModel")
+    images = relationship("PostImageModel", back_populates="post", cascade="all, delete-orphan")
 
     comments = relationship(
         "CommentModel", 
